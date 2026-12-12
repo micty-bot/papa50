@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papa.build(50) // С Юбилеем!</title>
+    <style>
+        :root {
+            --bg-main: #0b0f17;
+            --bg-card: rgba(30, 41, 59, 0.5);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border: rgba(56, 189, 248, 0.2);
+        }
+
+        .retro-theme {
+            --bg-main: #f4ebd9;
+            --bg-card: #ffffff;
+            --text-main: #4a2828;
+            --text-muted: #8c6b6b;
+            --accent: #d96b43;
+            --border: #4a2828;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+            line-height: 1.6;
+            transition: background-color 0.8s ease, color 0.8s ease;
+            overflow: hidden;
+        }
+
+        body.allow-scroll {
+            overflow-y: auto;
+        }
+
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0b0f17 70%);
+        }
+
+        .welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            height: 0;
+            min-height: 0;
+            padding: 0;
+            overflow: hidden;
+            transition: all 2.1s ease;
+        }
+
+        .retro-theme .welcome-screen {
+            background: radial-gradient(circle at top, #8a3b3b 0%, #f4ebd9 70%);
+        }
+
+        .terminal {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.8s ease;
+        }
+
+        h1 {
+            color: var(--accent);
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin: 10px 0 20px 0;
+            font-weight: 800;
+        }
+
+        .comment {
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .badges {
+            margin: 20px 0;
+        }
+
+        .code-badge {
+            display: inline-block;
+            background: rgba(120, 120, 120, 0.1);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 5px;
+            border: 1px solid var(--border);
+        }
+
+        .danger-btn {
+            background: #1e1b4b;
+            color: #ef4444;
+            border: 2px solid #ef4444;
+            padding: 18px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 40px;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+            animation: pulse 1.5s infinite;
+            transition: all 0.3s;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .danger-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 0 30px #ef4444;
+        }
+
+        .section {
+            display: none;
+            padding: 80px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .section.is-visible {
+            display: block;
+            opacity: 1;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .grid-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .info-card {
+            background: #4a2828;
+            color: #f4ebd9;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-card:nth-child(2) {
+            background: #d96b43;
+            color: #ffffff;
+        }
+
+        .info-card:nth-child(3) {
+            background: #ffffff;
+            color: #4a2828;
+            box-shadow: 0 10px 30px rgba(74, 40, 40, 0.08);
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            opacity: 0.95;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin-left: 20px;
+            border-left: 2px solid var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -48px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .timeline-version {
+            font-family: monospace;
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .timeline-item h3 {
+            margin: 5px 0 15px 0;
+            font-size: 1.6rem;
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 0;
+        }
+
+        .timeline-content p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .photo-slideshow {
+            position: relative;
+            background: rgba(74, 40, 40, 0.05);
+            height: 460px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .photo-slideshow img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+            opacity: 0;
+        }
+
+        .photo-slideshow img:only-child {
+            opacity: 1;
+            animation: none;
+        }
+
+        /* 3 фото (по 2 сек = 6s цикл) */
+        .slideshow-3 img { animation: fade-3 6s infinite; }
+        .slideshow-3 img:nth-child(1) { animation-delay: 0s; }
+        .slideshow-3 img:nth-child(2) { animation-delay: 2s; }
+        .slideshow-3 img:nth-child(3) { animation-delay: 4s; }
+
+        /* 5 фото (по 2 сек = 10s цикл) */
+        .slideshow-5 img { animation: fade-5 10s infinite; }
+        .slideshow-5 img:nth-child(1) { animation-delay: 0s; }
+        .slideshow-5 img:nth-child(2) { animation-delay: 2s; }
+        .slideshow-5 img:nth-child(3) { animation-delay: 4s; }
+        .slideshow-5 img:nth-child(4) { animation-delay: 6s; }
+        .slideshow-5 img:nth-child(5) { animation-delay: 8s; }
+
+        /* 10 фото (по 2 сек = 20s цикл) */
+        .slideshow-10 img { animation: fade-10 20s infinite; }
+        .slideshow-10 img:nth-child(1) { animation-delay: 0s; }
+        .slideshow-10 img:nth-child(2) { animation-delay: 2s; }
+        .slideshow-10 img:nth-child(3) { animation-delay: 4s; }
+        .slideshow-10 img:nth-child(4) { animation-delay: 6s; }
+        .slideshow-10 img:nth-child(5) { animation-delay: 8s; }
+        .slideshow-10 img:nth-child(6) { animation-delay: 10s; }
+        .slideshow-10 img:nth-child(7) { animation-delay: 12s; }
+        .slideshow-10 img:nth-child(8) { animation-delay: 14s; }
+        .slideshow-10 img:nth-child(9) { animation-delay: 16s; }
+        .slideshow-10 img:nth-child(10) { animation-delay: 18s; }
+
+        .photo-slideshow:hover img {
+            animation-play-state: paused;
+        }
+
+        @keyframes fade-3 {
+            0%     { opacity: 0; }
+            5%     { opacity: 1; }
+            28%    { opacity: 1; }
+            33.33% { opacity: 0; }
+            100%   { opacity: 0; }
+        }
+
+
+        @keyframes fade-5 {
+            0%   { opacity: 0; }
+            3%   { opacity: 1; }
+            17%  { opacity: 1; }
+            20%  { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes fade-10 {
+            0%   { opacity: 0; }
+            2%   { opacity: 1; }
+            8%  { opacity: 1; }
+            10%  { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+
+        .wishes-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 40px;
+            border-radius: 16px;
+            margin-top: 40px;
+        }
+
+        .wish-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto 50px auto;
+        }
+
+        .wish-form h3 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--text-main);
+        }
+
+        .wish-input, .wish-textarea {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: inherit;
+            font-size: 1rem;
+            color: #4a2828;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .wish-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            background: #d96b43;
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #4a2828;
+        }
+
+        .wishes-carousel-window {
+            overflow: hidden;
+            width: 100%;
+            padding: 20px 0;
+            position: relative;
+            background: rgba(74, 40, 40, 0.03);
+            border-radius: 12px;
+        }
+
+        .wishes-track {
+            display: flex;
+            gap: 30px;
+            width: max-content;
+            animation: scroll-carousel var(--carousel-duration, 40s) linear infinite;
+        }
+
+        .wishes-carousel-window:hover .wishes-track {
+            animation-play-state: paused;
+        }
+
+        .wish-card {
+            background: #ffffff;
+            color: #4a2828;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(74, 40, 40, 0.08);
+            border-left: 5px solid var(--accent);
+            width: 350px;
+            flex-shrink: 0;
+        }
+
+        .wish-author {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .wish-time {
+            font-size: 0.8rem;
+            color: #8c6b6b;
+            margin-bottom: 8px;
+        }
+
+        .wish-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        @keyframes scroll-carousel {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        /* --- Адаптивность для мобильных устройств --- */
+.wish-card {
+    width: min(350px, 78vw);
+}
+
+@media (max-width: 600px) {
+    .terminal {
+        padding: 25px 20px;
+    }
+
+    .danger-btn {
+        padding: 15px 24px;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        margin-top: 25px;
+    }
+
+    .section {
+        padding: 50px 15px;
+    }
+
+    .section-title {
+        font-size: 1.6rem;
+        margin-bottom: 30px;
+    }
+
+    .info-card {
+        padding: 22px;
+    }
+
+    .info-card h3 {
+        font-size: 1.15rem;
+    }
+
+    .card-icon {
+        width: 85px;
+        height: 85px;
+    }
+
+    .timeline {
+        padding-left: 20px;
+        margin-left: 8px;
+    }
+
+    .timeline-dot {
+        left: -28px;
+    }
+
+    .timeline-content {
+        padding: 20px 15px;
+    }
+
+    .timeline-content h3 {
+        font-size: 1.3rem;
+    }
+
+    .photo-slideshow {
+        height: 300px;
+    }
+
+    .wishes-container {
+        padding: 22px 15px;
+    }
+
+    .wish-card {
+        padding: 16px 20px;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+   
+    <!--
+        Дорогой папа! Если ты это читаешь — значит, ты открыл код сайта!
+        С 50-летием! ❤️
+    -->
+
+    <div class="welcome-screen">
+        <div class="terminal">
+            <span class="comment">// Праздничный релиз запущен успешно</span>
+            <h1>Papa.build(50)</h1>
+
+            <div class="badges">
+                <span class="code-badge">status: "Legendary Dad"</span>
+                <span class="code-badge">born: 08.12.1976</span>
+                <span class="code-badge">experience: 18262 days</span>
+            </div>
+
+            <p style="font-size: 1.1rem; margin-top: 25px;">
+                Система ожидает авторизации для расшифровки архивов.
+            </p>
+        </div>
+
+        <button class="danger-btn" type="button" onclick="activateHack()">
+            ⚠️ Инициализировать взлом базы данных ⚠️
+        </button>
+    </div>
+
+    <div id="secret-info" class="section">
+        <h2 class="section-title">🔒 Результаты сканирования</h2>
+
+        <div class="grid-info">
+            <div class="info-card">
+                <h3>
+                    <span>Локация деплоя</span>
+                    <img src="images/map.jpg" class="card-icon" alt="Локация">
+                </h3>
+                <p><strong>Место рождения:</strong> [город Горький, ныне шифруется как некий НН]</p>
+            </div>
+
+            <div class="info-card">
+                <h3>
+                    <span>Знак Зодиака</span>
+                    <img src="images/zodiac.jpg" class="card-icon" alt="Стрелец">
+                </h3>
+                <p><strong>Стрелец.</strong> Обладает бесконечной энергией, мудростью, оптимизмом и встроенным компилятором жизненного успеха.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>
+                    <span>Главный Аркан</span>
+                    <img src="images/card.jpg" class="card-icon" alt="Аркан">
+                </h3>
+                <p><strong>Аркан VII: Колесница.</strong> Символизирует движение вперед, преодоление любых барьеров и железную волю.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Хронология обновлений системы</h2>
+
+       <div class="timeline">
+
+            <!-- Период 1: Детство -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-version">Papa v1.0 [1976 — 1994]</div>
+                <div class="timeline-content">
+                    <h3>Базовая прошивка</h3>
+                    <p>Период накопления жизненных алгоритмов, беззаботных игр и первых серьезных увлечений. Здесь формировался будущий характер!</p>
+                    <div class="photo-slideshow slideshow-3">
+                        <img src="images/ded1.jpg" alt="Детство — фото 1">
+                        <img src="images/ded2.jpg" alt="Детство — фото 2">
+                        <img src="images/ded3.jpg" alt="Детство — фото 3">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Период 2: Студенчество -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-version">Papa v2.0 [1994 — 2005]</div>
+                <div class="timeline-content">
+                    <h3>Новые модули</h3>
+                    <p>Учеба, появление верных друзей, освоение профессии и, конечно же, важнейшее событие — создание семьи.</p>
+                    <div class="photo-slideshow slideshow-5">
+                        <img src="images/afk1.jpg" alt="Студенчество папы — фото 1">
+                        <img src="images/afk2.jpg" alt="Студенчество папы — фото 2">
+                        <img src="images/afk3.jpg" alt="Студенчество папы — фото 3">
+                        <img src="images/afk4.jpg" alt="Студенчество папы — фото 4">
+                        <img src="images/afk5.jpg" alt="Студенчество папы — фото 5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Период 3: Семья и Карьера -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-version">Papa v3.0 [2005 — 2020]</div>
+                <div class="timeline-content">
+                    <h3>Стабильный релиз: Семья и Карьера</h3>
+                    <p>Время больших достижений, воспитания любимых детей, путешествий и реализации лучших профессиональных проектов.</p>
+                    <div class="photo-slideshow slideshow-10">
+                        <img src="images/rat1.jpg" alt="Семья и карьера — фото 1">
+                        <img src="images/rat2.jpg" alt="Семья и карьера — фото 2">
+                        <img src="images/rat3.jpg" alt="Семья и карьера — фото 3">
+                        <img src="images/rat4.jpg" alt="Семья и карьера — фото 4">
+                        <img src="images/rat5.jpg" alt="Семья и карьера — фото 5">
+                        <img src="images/rat6.jpg" alt="Семья и карьера — фото 6">
+                        <img src="images/rat7.jpg" alt="Семья и карьера — фото 7">
+                        <img src="images/rat8.jpg" alt="Семья и карьера — фото 8">
+                        <img src="images/rat9.jpg" alt="Семья и карьера — фото 9">
+                        <img src="images/rat10.jpg" alt="Семья и карьера — фото 10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Период 4: Юбилей -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-version">Papa v5.0 [2026]</div>
+                <div class="timeline-content">
+                    <h3>Юбилейная сборка: Senior Юбиляр</h3>
+                    <p>50 лет безупречной работы! Мужчина в самом расцвете сил, полон мудрости, опыта и готов к новым грандиозным релизам.</p>
+                    <div class="photo-slideshow slideshow-5">
+                        <img src="images/ter1.jpg" alt="Юбилей — фото 1">
+                        <img src="images/ter2.jpg" alt="Юбилей — фото 2">
+                        <img src="images/ter3.jpg" alt="Юбилей — фото 3">
+                        <img src="images/ter4.jpg" alt="Юбилей — фото 4">
+                        <img src="images/ter5.jpg" alt="Юбилей — фото 5">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        </div>
+
+    <div class="section">
+        <h2 class="section-title">✉️ Книга пожеланий</h2>
+
+        <div class="wishes-container">
+            <form class="wish-form" onsubmit="sendWish(event)">
+                <h3>Оставить поздравление</h3>
+
+                <input type="text" id="guest-name" class="wish-input" placeholder="Ваше имя / кем вы приходитесь юбиляру" required>
+                <textarea id="guest-message" class="wish-textarea" placeholder="Тёплые слова, пожелания..." required></textarea>
+
+                <button type="submit" class="submit-btn">Отправить на сайт ✨</button>
+            </form>
+
+            <h3 style="margin-bottom: 25px; color: var(--text-main); text-align: center;">Лента поздравлений:</h3>
+
+            <div class="wishes-carousel-window">
+                <div class="wishes-track" id="wishes-board"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://faftddsaemwtatdnlyoo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_GlAAK0jikPy2xch9ZDPUig_Bt0gUnbT";
+
+
+        let currentWishesFingerprint = "";
+        let pollTimerId = null;
+
+        function escapeHtml(text) {
+            return String(text ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatWishTime(createdAt) {
+            if (!createdAt) return "Только что ✨";
+            const date = new Date(createdAt);
+            if (Number.isNaN(date.getTime())) return "Только что ✨";
+            const hours = String(date.getHours()).padStart(2, "0");
+            const minutes = String(date.getMinutes()).padStart(2, "0");
+            return `${hours}:${minutes}`;
+        }
+
+        function createCardHTML(wish) {
+            const safeName = escapeHtml(wish.name);
+            const safeMessage = escapeHtml(wish.message);
+            const timeString = formatWishTime(wish.created_at);
+
+            return `
+                <div class="wish-card">
+                    <div class="wish-author">${safeName}</div>
+                    <div class="wish-time">🕒 Отправлено в ${timeString}</div>
+                    <div class="wish-text">${safeMessage}</div>
+                </div>
+            `;
+        }
+
+       async function sendWish(event) {
+    event.preventDefault();
+
+    const nameInput = document.getElementById("guest-name");
+    const messageInput = document.getElementById("guest-message");
+    const submitBtn = event.target.querySelector(".submit-btn");
+
+    const guestName = nameInput.value.trim();
+    const guestMessage = messageInput.value.trim();
+    if (!guestName || !guestMessage) return;
+
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Отправляем... ⏳";
+
+    try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/wishes`, {
+            method: "POST",
+            headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+            },
+            body: JSON.stringify({
+                name: guestName,
+                message: guestMessage
+            })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            alert("Ошибка базы данных: " + errorText);
+            return;
+        }
+
+        nameInput.value = "";
+        messageInput.value = "";
+        currentWishesFingerprint = "";
+        await loadWishes();
+    } catch (error) {
+        console.error("Ошибка отправки:", error);
+        alert("Не удалось отправить поздравление. Если сайт открыт как файл на компьютере, запустите его через локальный сервер или хостинг.");
+    } finally {
+        submitBtn.textContent = originalBtnText;
+        submitBtn.disabled = false;
+    }
+}
+
+        async function loadWishes() {
+            const wishesBoard = document.getElementById("wishes-board");
+            if (!wishesBoard) return;
+
+            try {
+                const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/wishes?select=*&order=created_at.desc`,
+    {
+        method: "GET",
+        headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        }
+    }
+);
+
+                if (!response.ok) return;
+
+                const wishes = await response.json();
+
+                if (!Array.isArray(wishes) || wishes.length === 0) {
+                    currentWishesFingerprint = "";
+                    wishesBoard.style.setProperty("--carousel-duration", "20s");
+                    wishesBoard.innerHTML = '<div style="color: var(--text-muted); padding: 20px; width: 100%; text-align: center;">Здесь пока нет поздравлений. Будьте первыми! ✨</div>';
+                    return;
+                }
+
+                const newFingerprint = wishes
+                    .map(w => `${w.id}:${w.created_at || ""}:${w.message || ""}`)
+                    .join("|");
+
+                if (newFingerprint === currentWishesFingerprint) {
+                    return;
+                }
+                currentWishesFingerprint = newFingerprint;
+
+                const singleSetHTML = wishes.map(createCardHTML).join("");
+                wishesBoard.innerHTML = singleSetHTML + singleSetHTML;
+
+                const durationSeconds = Math.max(25, wishes.length * 6);
+                wishesBoard.style.setProperty("--carousel-duration", `${durationSeconds}s`);
+            } catch (error) {
+                console.error("Ошибка загрузки поздравлений:", error);
+            }
+        }
+
+        function activateHack() {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => {
+                sec.style.display = 'block';
+                setTimeout(() => { sec.style.opacity = '1'; }, 10);
+            });
+
+            document.body.classList.add('allow-scroll');
+            const welcomeScreen = document.querySelector('.welcome-screen');
+            welcomeScreen.classList.add('hidden');
+            document.body.classList.add('retro-theme');
+
+            loadWishes();
+            if (!pollTimerId) {
+                pollTimerId = setInterval(loadWishes, 3000);
+            }
+        }
+
+        window.scrollTo(0, 0);
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+    </script>
+
+</body>
+</html>
